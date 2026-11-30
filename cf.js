@@ -580,9 +580,6 @@ const mainScript = () => {
         var $bottom = $('.banner-bot').first();
         if (!$top.length && !$bottom.length) return;
 
-        // Staging only until the AppsFlyer numbers are checked; remove to go live.
-        if (!isStagging()) return;
-
         var market = APP_BANNERS[document.documentElement.lang || 'en-SG'];
         if (!market) return;
 
