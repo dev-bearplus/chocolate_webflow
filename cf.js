@@ -779,21 +779,88 @@ const mainScript = () => {
         };
     }
     function initChatbox() {
-        const lang = $('html').attr('lang');
-        const FINI_WIDGET_ID = {
+        var lang = $('html').attr('lang');
+        var pathname = window.location.pathname;
+        var staging = isStagging();
+
+        var market = /^\/hk-/.test(pathname) ? 'HK'
+            : /^\/ae-/.test(pathname) ? 'AE'
+            : 'SG';
+
+        var WIDGET_IDS_LIVE = {
             'en-SG': '2gKutKZsai',
             'en-HK': 'aG3Bp6wNV8',
             'zh-HK': 'aG3Bp6wNV8',
             'en-AE': 'w6REHvumJ2',
             'ar-AE': 'w6REHvumJ2',
         };
+        var WIDGET_IDS_DEV = {
+            'en-SG': 'XoPoQ9WZ0S',
+            'en-HK': 'iIZk2jofkL',
+            'zh-HK': 'iIZk2jofkL',
+            'en-AE': 'fEpaS0Aj4m',
+            'ar-AE': 'fEpaS0Aj4m',
+        };
 
-        const widgetId = FINI_WIDGET_ID[lang];
+        var widgetId = !staging
+            ? WIDGET_IDS_LIVE[lang]
+            : WIDGET_IDS_DEV[lang];
         if (!widgetId) return;
 
-        // Fini loader: queue stub, inject the widget script + root node, then init.
+        // Production: load without token until production token URL is deployed (ZFM-69 dependency).
+        if (!staging) {
+            loadFiniWidget(widgetId, '');
+            return;
+        }
+
+        var TOKEN_URL = 'https://zzgbe2xwtj.execute-api.ap-southeast-1.amazonaws.com/prod/widget/token';
+        var CACHE_KEY = 'fini_token_' + market;
+        var BUFFER_MS = 5 * 60 * 1000;
+
+        var cached = null;
+        try { cached = JSON.parse(localStorage.getItem(CACHE_KEY)); } catch (e) { /* ignore */ }
+
+        if (cached && cached.customer_token && new Date(cached.expires_at).getTime() - Date.now() > BUFFER_MS) {
+            loadFiniWidget(widgetId, cached.customer_token);
+            return;
+        }
+
+        fetch(TOKEN_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ market: market }),
+        })
+            .then(function (res) {
+                if (!res.ok) throw new Error('Token request failed: ' + res.status);
+                return res.json();
+            })
+            .then(function (data) {
+                clearFiniChatHistory();
+                try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) { /* ignore */ }
+                loadFiniWidget(widgetId, data.customer_token);
+            })
+            .catch(function (err) {
+                console.error('Fini token fetch failed, widget not loaded:', err);
+            });
+    }
+
+    function clearFiniChatHistory() {
+        try {
+            localStorage.removeItem('interactionIds');
+            var keysToRemove = [];
+            for (var i = 0; i < localStorage.length; i++) {
+                var key = localStorage.key(i);
+                if (key && /^fini:widget:.*:interactionIds$/.test(key)) {
+                    keysToRemove.push(key);
+                }
+            }
+            keysToRemove.forEach(function (k) { localStorage.removeItem(k); });
+        } catch (e) { /* ignore */ }
+    }
+
+    function loadFiniWidget(widgetId, customerToken) {
         (function (w, d, s, o, f, js, fjs) {
-            if (d.getElementById(o)) return; // guard against double-inject
+            if (d.getElementById(o)) return;
             w.fini = w.fini || function () {
                 (w.fini.q = w.fini.q || []).push(arguments);
             };
@@ -808,18 +875,16 @@ const mainScript = () => {
             d.body.appendChild(js);
             w.finiWidgetOptions = {
                 widgetId: widgetId,
-                mode: 'widget',     // "widget" | "standalone"
-                customerToken: '',  // Optional JWT
+                mode: 'widget',
+                customerToken: customerToken,
                 notifications: {
-                    sound: true,      // play a ding on new messages
-                    browser: 'ask',   // "never" | "ask" | "always"
-                    pulse: true,      // bubble pulse animation when closed
+                    sound: true,
+                    browser: 'ask',
+                    pulse: true,
                 },
             };
         })(window, document, 'script', 'FiniWidget', 'https://storage.googleapis.com/fini-widget/assets/fini-widget-prod.min.js');
-
-        console.log('Fini chatbox initialized:', lang, widgetId);
-        return;
+        console.log('Fini chatbox initialized:', widgetId, customerToken ? '(with token)' : '(no token)');
     }
     initChatbox();
     function isInViewport(el) {
