@@ -781,7 +781,7 @@ const mainScript = () => {
     function initChatbox() {
         var lang = $('html').attr('lang');
         var pathname = window.location.pathname;
-        var staging = isStagging();
+        var staging = window.location.href.includes('webflow.io');
 
         var market = /^\/hk-/.test(pathname) ? 'HK'
             : /^\/ae-/.test(pathname) ? 'AE'
