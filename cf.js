@@ -785,7 +785,7 @@ const mainScript = () => {
 
         var market = /^\/hk-/.test(pathname) ? 'HK'
             : /^\/ae-/.test(pathname) ? 'AE'
-            : 'SG';
+                : 'SG';
 
         var WIDGET_IDS_LIVE = {
             'en-SG': '2gKutKZsai',
@@ -798,8 +798,8 @@ const mainScript = () => {
             'en-SG': 'XoPoQ9WZ0S',
             'en-HK': 'iIZk2jofkL',
             'zh-HK': 'iIZk2jofkL',
-            'en-AE': 'fEpaS0Aj4m',
-            'ar-AE': 'fEpaS0Aj4m',
+            'en-AE': 'fEpa50Aj4m',
+            'ar-AE': 'fEpa50Aj4m',
         };
 
         var widgetId = !staging
