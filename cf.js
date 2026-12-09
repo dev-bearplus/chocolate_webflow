@@ -6469,6 +6469,36 @@ const mainScript = () => {
         }
         usdBenefit();
     }
+    SCRIPT.chrisScript = () => {
+        const $data = $('.chris-donate-data');
+        if (!$data.length) return;
+
+        const chocolateBalances = parseFloat($data.find('[data-slug="chocolate-balances"]').text().replace(/[^0-9.]/g, '')) || 0;
+        const givingsg = parseFloat($data.find('[data-slug="giving-sg"]').text().replace(/[^0-9.]/g, '')) || 0;
+        const matchCap = 10000;
+        const given = chocolateBalances + givingsg;
+        const matched = Math.min(given, matchCap);
+        const total = given + matched;
+        const progress = Math.min(matched / matchCap, 1) * 100;
+
+        function fmtCurrency(n) {
+            return 'S$' + n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        }
+
+        // Hero card
+        $('[data-chris-out="hero-raised"]').text(fmtCurrency(total) + ' raised');
+        $('[data-chris-out="hero-matched"]').text(fmtCurrency(matched) + ' matched');
+        $('[data-chris-out="hero-progress-bar"]').css('width', progress + '%');
+
+        // Live donation tracker
+        $('[data-chris-out="heading-amount"]').text(fmtCurrency(given));
+        $('[data-chris-out="progress-bar"]').css('width', progress + '%');
+        $('[data-chris-out="chocolate-balances"]').text(fmtCurrency(chocolateBalances));
+        $('[data-chris-out="givingsg"]').text(fmtCurrency(givingsg));
+        $('[data-chris-out="given"]').text(fmtCurrency(given));
+        $('[data-chris-out="matched"]').text(fmtCurrency(matched));
+        $('[data-chris-out="total"]').text(fmtCurrency(total));
+    };
     const pageName = $('.main').attr('data-barba-namespace');
     if (pageName) {
         detectPage(pageName)
