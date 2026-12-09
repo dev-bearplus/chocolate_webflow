@@ -156,8 +156,8 @@ const mainScript = () => {
         const pathname = window.location.pathname;
         const lastSegment = pathname.split('/').pop();
         // check allow routes for HK
-        const allowedRoutesHKLive = ['programmes', 'privacy-policy', 'app-terms-and-conditions', 'app-risk-disclosures', 'app-fund-documents', '/documents', 'faqs', 'about-us', 'waitlist', 'contact-us', 'how-it-works', 'blog', '/blogs'];
-        const allowedRoutesHKStagging = ['programmes', 'privacy-policy', 'app-terms-and-conditions', 'app-risk-disclosures', 'app-fund-documents', '/documents', 'faqs', 'about-us', 'waitlist', 'contact-us', 'how-it-works', 'blog-new', 'blog', '/blogs'];
+        const allowedRoutesHKLive = ['programmes', 'privacy-policy', 'app-terms-and-conditions', 'app-risk-disclosures', 'app-fund-documents', '/documents', 'faqs', 'about-us', 'waitlist', 'contact-us', 'how-it-works', 'blog', '/blogs', 'app-terms-and-conditions-dualreferral'];
+        const allowedRoutesHKStagging = ['programmes', 'privacy-policy', 'app-terms-and-conditions', 'app-risk-disclosures', 'app-fund-documents', '/documents', 'faqs', 'about-us', 'waitlist', 'contact-us', 'how-it-works', 'blog-new', 'blog', '/blogs', 'app-terms-and-conditions-dualreferral'];
         const allowedRoutesHK = isStagging() ? allowedRoutesHKStagging : allowedRoutesHKLive;
         const checkAllowedRouteHK = allowedRoutesHK.some(route => route.startsWith('/') ? pathname.includes(route) : lastSegment === route);
 
