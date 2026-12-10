@@ -6470,6 +6470,28 @@ const mainScript = () => {
         usdBenefit();
     }
     SCRIPT.chrisScript = () => {
+        $('[data-chris-share]').on('click', function (e) {
+            e.preventDefault();
+            const $btn = $(this);
+            if ($btn.hasClass('copied')) return;
+            const walker = document.createTreeWalker(this, NodeFilter.SHOW_TEXT);
+            let textNode;
+            while ((textNode = walker.nextNode())) {
+                if (textNode.nodeValue.trim()) break;
+            }
+            navigator.clipboard.writeText(window.location.origin + window.location.pathname).then(function () {
+                const originalText = textNode ? textNode.nodeValue : '';
+                if (textNode) textNode.nodeValue = 'Link copied!';
+                $btn.addClass('copied');
+                setTimeout(() => {
+                    if (textNode) textNode.nodeValue = originalText;
+                    $btn.removeClass('copied');
+                }, 3000);
+            }, function (err) {
+                console.error('Could not copy share URL: ', err);
+            });
+        });
+
         const $data = $('.chris-donate-data');
         if (!$data.length) return;
 
