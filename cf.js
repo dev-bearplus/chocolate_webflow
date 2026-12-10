@@ -781,7 +781,7 @@ const mainScript = () => {
     function initChatbox() {
         var lang = $('html').attr('lang');
         var pathname = window.location.pathname;
-        var staging = window.location.href.includes('webflow.io');
+        var isProduction = window.location.hostname === 'www.chocolatefinance.com';
 
         var market = /^\/hk-/.test(pathname) ? 'HK'
             : /^\/ae-/.test(pathname) ? 'AE'
@@ -802,18 +802,15 @@ const mainScript = () => {
             'ar-AE': 'fEpa50Aj4m',
         };
 
-        var widgetId = !staging
+        var widgetId = isProduction
             ? WIDGET_IDS_LIVE[lang]
             : WIDGET_IDS_DEV[lang];
         if (!widgetId) return;
 
-        // Production: load without token until production token URL is deployed (ZFM-69 dependency).
-        if (!staging) {
-            loadFiniWidget(widgetId, '');
-            return;
-        }
-
-        var TOKEN_URL = 'https://zzgbe2xwtj.execute-api.ap-southeast-1.amazonaws.com/prod/widget/token';
+        // The production token URL only answers requests from https://www.chocolatefinance.com.
+        var TOKEN_URL = isProduction
+            ? 'https://064nab2g36.execute-api.ap-southeast-1.amazonaws.com/prod/widget/token'
+            : 'https://zzgbe2xwtj.execute-api.ap-southeast-1.amazonaws.com/prod/widget/token';
         var CACHE_KEY = 'fini_token_' + market;
         var BUFFER_MS = 5 * 60 * 1000;
 
