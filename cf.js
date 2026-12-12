@@ -156,14 +156,14 @@ const mainScript = () => {
         const pathname = window.location.pathname;
         const lastSegment = pathname.split('/').pop();
         // check allow routes for HK
-        const allowedRoutesHKLive = ['programmes', 'privacy-policy', 'app-terms-and-conditions', 'app-risk-disclosures', 'app-fund-documents', '/documents', 'faqs', 'about-us', 'waitlist', 'contact-us', 'how-it-works', 'blog', '/blogs', 'app-terms-and-conditions-dualreferral'];
-        const allowedRoutesHKStagging = ['programmes', 'privacy-policy', 'app-terms-and-conditions', 'app-risk-disclosures', 'app-fund-documents', '/documents', 'faqs', 'about-us', 'waitlist', 'contact-us', 'how-it-works', 'blog-new', 'blog', '/blogs', 'app-terms-and-conditions-dualreferral'];
+        const allowedRoutesHKLive = ['programmes', 'privacy-policy', 'app-terms-and-conditions', 'app-risk-disclosures', 'app-fund-documents', '/documents', 'faqs', 'about-us', 'waitlist', 'contact-us', 'how-it-works', 'blog', '/blogs', 'app-terms-and-conditions-dualreferral', '404'];
+        const allowedRoutesHKStagging = ['programmes', 'privacy-policy', 'app-terms-and-conditions', 'app-risk-disclosures', 'app-fund-documents', '/documents', 'faqs', 'about-us', 'waitlist', 'contact-us', 'how-it-works', 'blog-new', 'blog', '/blogs', 'app-terms-and-conditions-dualreferral', '404'];
         const allowedRoutesHK = isStagging() ? allowedRoutesHKStagging : allowedRoutesHKLive;
         const checkAllowedRouteHK = allowedRoutesHK.some(route => route.startsWith('/') ? pathname.includes(route) : lastSegment === route);
 
         // check allow routes for AE
-        const allowedRoutesAELive = ['waitlist', 'about-us', 'app-terms-and-conditions', 'privacy', 'prospectus', 'chocolate-global-incom-fund-kiid', 'how-it-works', 'boost-with-usd', 'contact-us', 'faqs', 'app-fund-documents'];
-        const allowedRoutesAEStagging = ['waitlist', 'about-us', 'app-terms-and-conditions', 'privacy', 'prospectus', 'chocolate-global-incom-fund-kiid', 'how-it-works', 'boost-with-usd', 'contact-us', 'faqs', 'app-fund-documents', 'blog', '/blogs', '/author'];
+        const allowedRoutesAELive = ['waitlist', 'about-us', 'app-terms-and-conditions', 'privacy', 'prospectus', 'chocolate-global-incom-fund-kiid', 'how-it-works', 'boost-with-usd', 'contact-us', 'faqs', 'app-fund-documents', '404'];
+        const allowedRoutesAEStagging = ['waitlist', 'about-us', 'app-terms-and-conditions', 'privacy', 'prospectus', 'chocolate-global-incom-fund-kiid', 'how-it-works', 'boost-with-usd', 'contact-us', 'faqs', 'app-fund-documents', 'blog', '/blogs', '/author', '404'];
         const allowedRoutesAE = isStagging() ? allowedRoutesAEStagging : allowedRoutesAELive;
         const checkAllowedRouteAE = allowedRoutesAE.some(route => route.startsWith('/') ? pathname.includes(route) : lastSegment === route);
         const isHK = pathname.includes('hk-en') || pathname.includes('hk-zh-hant');
@@ -317,11 +317,11 @@ const mainScript = () => {
     var _isStagingSwitcher = window.location.href.includes('webflow.io');
     var ALLOWED_ROUTES = {
         hk: _isStagingSwitcher
-            ? ['programmes', 'privacy-policy', 'app-terms-and-conditions', 'app-risk-disclosures', 'app-fund-documents', '/documents', 'faqs', 'about-us', 'waitlist', 'contact-us', 'how-it-works', 'blog-new', 'blog', '/blogs']
-            : ['programmes', 'privacy-policy', 'app-terms-and-conditions', 'app-risk-disclosures', 'app-fund-documents', '/documents', 'faqs', 'about-us', 'waitlist', 'contact-us', 'how-it-works', 'blog', '/blogs'],
+            ? ['programmes', 'privacy-policy', 'app-terms-and-conditions', 'app-risk-disclosures', 'app-fund-documents', '/documents', 'faqs', 'about-us', 'waitlist', 'contact-us', 'how-it-works', 'blog-new', 'blog', '/blogs', '404']
+            : ['programmes', 'privacy-policy', 'app-terms-and-conditions', 'app-risk-disclosures', 'app-fund-documents', '/documents', 'faqs', 'about-us', 'waitlist', 'contact-us', 'how-it-works', 'blog', '/blogs', '404'],
         ae: _isStagingSwitcher
-            ? ['waitlist', 'about-us', 'app-terms-and-conditions', 'privacy', 'prospectus', 'chocolate-global-incom-fund-kiid', 'how-it-works', 'boost-with-usd', 'contact-us', 'faqs', 'app-fund-documents']
-            : ['waitlist', 'about-us', 'app-terms-and-conditions', 'privacy', 'prospectus', 'chocolate-global-incom-fund-kiid', 'how-it-works', 'boost-with-usd', 'contact-us', 'faqs', 'app-fund-documents']
+            ? ['waitlist', 'about-us', 'app-terms-and-conditions', 'privacy', 'prospectus', 'chocolate-global-incom-fund-kiid', 'how-it-works', 'boost-with-usd', 'contact-us', 'faqs', 'app-fund-documents', '404']
+            : ['waitlist', 'about-us', 'app-terms-and-conditions', 'privacy', 'prospectus', 'chocolate-global-incom-fund-kiid', 'how-it-works', 'boost-with-usd', 'contact-us', 'faqs', 'app-fund-documents', '404']
     };
 
     function isRouteAllowed(regionId, cleanPath) {
