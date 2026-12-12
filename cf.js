@@ -240,7 +240,7 @@ const mainScript = () => {
             const matchedLang = langPaths.find(lang => new RegExp(`^/${lang}/.+`).test(pathname));
             if (matchedLang) {
                 window.__willRedirect = true;
-                window.location.replace('/404');
+                window.location.replace(`/${matchedLang}/404`);
                 return;
             }
         }
@@ -346,7 +346,7 @@ const mainScript = () => {
         if (isRouteAllowed(targetRegionId, cleanPath)) {
             window.location.replace(targetUrl);
         } else {
-            window.location.replace('/404');
+            window.location.replace('/' + (subdomain ? subdomain + '/' : '') + '404');
         }
     }
 
