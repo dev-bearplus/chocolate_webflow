@@ -240,7 +240,7 @@ const mainScript = () => {
             const matchedLang = langPaths.find(lang => new RegExp(`^/${lang}/.+`).test(pathname));
             if (matchedLang) {
                 window.__willRedirect = true;
-                window.location.replace(`/${matchedLang}`);
+                window.location.replace('/404');
                 return;
             }
         }
@@ -338,7 +338,6 @@ const mainScript = () => {
 
     function switchToLang(langCode, subdomain) {
         var targetUrl = buildLangUrl(subdomain);
-        var homepageUrl = window.location.origin + '/' + (subdomain || '');
         var cleanPath = window.location.pathname.replace(/^\/(hk-zh-hant|hk-en|ae-ar|ae-en)(\/|$)/, '').replace(/^\/+/, '');
         var targetRegionId = LANG_TO_REGION[langCode] || 'sg';
 
@@ -347,8 +346,7 @@ const mainScript = () => {
         if (isRouteAllowed(targetRegionId, cleanPath)) {
             window.location.replace(targetUrl);
         } else {
-            sessionStorage.setItem('regionFallbackNotice', '1');
-            window.location.replace(homepageUrl);
+            window.location.replace('/404');
         }
     }
 
