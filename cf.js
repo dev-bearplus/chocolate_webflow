@@ -6509,6 +6509,7 @@ const mainScript = () => {
 
         // Live donation tracker
         $('[data-chris-out="heading-amount"]').text(fmtCurrency(given));
+        $('[data-chris-out="heading-status"]').text(matched >= matchCap ? 'We have reached our S$10k match!' : 'Help us reach our S$10k match.');
         $('[data-chris-out="progress-bar"]').css('width', progress + '%');
         $('[data-chris-out="chocolate-balances"]').text(fmtCurrency(chocolateBalances));
         $('[data-chris-out="givingsg"]').text(fmtCurrency(givingsg));
