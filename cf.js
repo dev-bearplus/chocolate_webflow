@@ -236,31 +236,14 @@ const mainScript = () => {
             })
         };
         initLang();
-        // Never redirect: a redirect to /{market}/404 (a 200 page) is a soft 404 for crawlers.
-        // - URL does not exist: the server already answers 404 with the 404 page, leave it alone.
-        // - URL exists in Webflow but is not live for this market (server answers 200):
-        //   keep the URL, mark it noindex and render the market's 404 content in place.
+        // If the page is already the 404 page (server returned 404), don't redirect.
+        // Otherwise redirect non-allowed routes to the market's 404 page.
         if (!shouldSkipRedirect && !$('.sc-notfound').length) {
             const matchedLang = langPaths.find(lang => new RegExp(`^/${lang}/.+`).test(pathname));
             if (matchedLang) {
-                $('head').append('<meta name="robots" content="noindex">');
-                const $main = $('.main');
-                $main.removeAttr('data-barba-namespace').css('visibility', 'hidden');
-                fetch(`/${matchedLang}/404`).then(res => res.text()).then(html => {
-                    const $notFound = $(new DOMParser().parseFromString(html, 'text/html')).find('.main');
-                    if (!$notFound.find('.sc-notfound').length) throw new Error('404 markup not found');
-                    $notFound.find('.sc-notfound-hero').remove();
-                    $notFound.find('.notfound-wrap').removeClass('hidden');
-                    $notFound.find('.sc-notfound').addClass('active');
-                    if ($main.length) $main.replaceWith($notFound);
-                    else if ($('.intro-wrap').length) $('.intro-wrap').first().after($notFound);
-                    else $('body').prepend($notFound);
-                    $('title').text('Not Found');
-                    $('.intro-wrap').addClass('loaded');
-                }).catch(err => {
-                    console.error('[cf] market 404 fallback:', err);
-                    $main.css('visibility', '');
-                });
+                window.__willRedirect = true;
+                window.location.replace(`/${matchedLang}/404`);
+                return;
             }
         }
 
