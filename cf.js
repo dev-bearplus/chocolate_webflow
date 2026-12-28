@@ -671,10 +671,15 @@ const mainScript = () => {
         // Use the language's custom `short` label if set (e.g. zh-HK → "繁"), otherwise the ISO prefix ("EN", "AR")
         var currentLangObj = currentRegion.languages.find(l => l.code === currentLang);
         var currentLangShort = (currentLangObj && currentLangObj.short) || currentLang.split('-')[0].toUpperCase();
-        if ($(window).width() <= 991) {
-            $('.header-lang-txt').text(currentLangShort);
-        } else {
-            $('.header-lang-txt').text(currentRegion.name + ' · ' + currentLangShort);
+        // A page without the language button has no label: with odometer.js loaded, `.text(value)`
+        // on an empty set throws and stops the whole main script (rates are then never filled).
+        var $langTxt = $('.header-lang-txt');
+        if ($langTxt.length) {
+            if ($(window).width() <= 991) {
+                $langTxt.text(currentLangShort);
+            } else {
+                $langTxt.text(currentRegion.name + ' · ' + currentLangShort);
+            }
         }
 
         // Toggle dropdown on button click
@@ -5072,11 +5077,56 @@ const mainScript = () => {
                 }
             });
 
+            // Staging only: the option value is the number shown on the button, so the label
+            // and the chart cannot differ (each locale keeps its own `data-val` override).
+            function optionVal($btn) {
+                const attr = ($btn.attr('data-val') || '').trim();
+                if (!isStagging()) return attr;
+                const m = $btn.text().match(/\d+(\.\d+)?/);
+                return m ? m[0] : attr;
+            }
+
+            // Staging only: bar heights, fee labels and the return marker follow the
+            // Data source rates and the option values instead of fixed CSS sizes.
+            // Scale: 1% = 12rem, measured down from the highest option.
+            function updateBars(val, isAdvantageOn) {
+                const REM_PER_PERCENT = 12;
+                const round = (n) => Math.round(n * 100) / 100;
+                const selected = parseFloat(val);
+                const top = Math.max.apply(null, btns.map(function () {
+                    return parseFloat(optionVal($(this)));
+                }).get());
+                const $items = $('.prog-work-percent-item');
+                if (isNaN(selected) || isNaN(top)) return;
+
+                $items.each(function (i) {
+                    const $item = $(this);
+                    const rate = parseFloat($item.find('.prog-work-percent-item-benefit-inner').attr('data-origin'));
+                    if (isNaN(rate)) return;
+                    const isSupported = isAdvantageOn && i < $items.length - 1;
+                    const shown = isSupported ? rate : Math.min(selected, rate);
+                    const fee = round(Math.max(0, selected - rate));
+                    const $head = $item.find('.prog-work-percent-item-head');
+
+                    $head.css('height', round(Math.max(0, top - shown) * REM_PER_PERCENT) + 'rem');
+                    $head.find('.prog-work-percent-item-head-label').last().text(fee.toFixed(1) + '%');
+                    if (fee > 0) {
+                        $head.css('background-color', '');
+                        $head.children().css('opacity', '');
+                    } else {
+                        $head.css('background-color', '#f8f8f8');
+                        $head.children().css('opacity', 0);
+                    }
+                });
+
+                $('.prog-work-percent-label').css('transform', 'translateY(' + round(Math.max(0, top - selected) * REM_PER_PERCENT) + 'rem)');
+            }
+
             function updateBenefitText() {
                 const activeBtn = btns.filter('.active');
                 if (activeBtn.length === 0) return;
 
-                let val = (activeBtn.attr('data-val') || '').trim();
+                let val = optionVal(activeBtn);
                 const txt = val.endsWith('%') ? val : val + '%';
                 const type = activeBtn.attr('data-type');
                 const isAdvantageOn = $('.prog-work-control-input.item-program').length
@@ -5084,6 +5134,26 @@ const mainScript = () => {
                     : !percentBlock.hasClass('off');
 
                 const $benefitInner = isAdvantageOn ? $('.prog-work-percent-item').last().find('.prog-work-percent-item-benefit-inner') : $('.prog-work-percent-item').find('.prog-work-percent-item-benefit-inner');
+
+                // Each card shows its own Chocolate Rate (data-origin, filled from the
+                // Data source), capped at the selected portfolio return.
+                const capAtReturn = function () {
+                    const origin = $(this).attr('data-origin') || '';
+                    const lower = parseFloat(val) < parseFloat(origin);
+                    $(this).text(lower ? txt : origin);
+                };
+
+                if (isStagging()) {
+                    // New behaviour, staging only until the new rates go live.
+                    if (isAdvantageOn) {
+                        $('.prog-work-percent-item .prog-work-percent-item-benefit-inner').each(function () {
+                            $(this).text($(this).attr('data-origin'));
+                        });
+                    }
+                    $benefitInner.each(capAtReturn);
+                    updateBars(val, isAdvantageOn);
+                    return;
+                }
 
                 if (isAdvantageOn) {
                     $('.prog-work-percent-item .prog-work-percent-item-benefit-inner').each(function () {
@@ -5110,7 +5180,7 @@ const mainScript = () => {
                 const activeBtn = btns.eq(index);
                 activeBtn.addClass('active');
 
-                const txt = activeBtn.attr('data-val').trim();
+                const txt = optionVal(activeBtn);
                 const type = activeBtn.attr('data-type');
                 console.log('type:', type);
                 dropdownTxt.text(txt);
