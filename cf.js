@@ -1133,11 +1133,12 @@ const mainScript = () => {
     }
     updateDynamicCopyrightYear();
     // TEMP: the Webflow menu can't be published to live until the HK rate goes live.
-    // Swap the SG "Welcome Rewards" nav item for "Rewards & offers". Remove once Webflow is updated.
+    // Swap the SG "Welcome Rewards" nav + footer items for "Rewards & offers". Remove once Webflow is updated.
     function replaceWelcomeRewardsNav() {
         $('a.nav-link[href="/welcome-rewards"]').each(function () {
             $(this).attr('href', '/rewards-and-offers').find('.nav-link-txt').text('Rewards & offers');
         });
+        $('a.footer-link[href="/welcome-rewards"]').attr('href', '/rewards-and-offers').text('Rewards & offers');
     }
     replaceWelcomeRewardsNav();
     function isStagging() {
