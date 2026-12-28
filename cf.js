@@ -5140,8 +5140,8 @@ const mainScript = () => {
                 const capAtReturn = function () {
                     const origin = $(this).attr('data-origin') || '';
                     const lower = parseFloat(val) < parseFloat(origin);
-                    // Same number format as the Data source rates ("4%", not "4.0%").
-                    $(this).text(lower ? parseFloat(val) + '%' : origin);
+                    // Same number format as the HK Data source rates ("3.0%", not "3%").
+                    $(this).text(lower ? parseFloat(val).toFixed(1) + '%' : origin);
                 };
 
                 if (isStagging()) {
