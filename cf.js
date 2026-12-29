@@ -1134,11 +1134,17 @@ const mainScript = () => {
     updateDynamicCopyrightYear();
     // TEMP: the Webflow menu can't be published to live until the HK rate goes live.
     // Swap the SG "Welcome Rewards" nav + footer items for "Rewards & offers". Remove once Webflow is updated.
+    // Only SG pages have these links: with odometer.js loaded, `.text(value)` on an empty set
+    // throws and stops the whole main script, so set the text inside `.each()`.
     function replaceWelcomeRewardsNav() {
         $('a.nav-link[href="/welcome-rewards"]').each(function () {
-            $(this).attr('href', '/rewards-and-offers').find('.nav-link-txt').text('Rewards & offers');
+            $(this).attr('href', '/rewards-and-offers').find('.nav-link-txt').each(function () {
+                $(this).text('Rewards & offers');
+            });
         });
-        $('a.footer-link[href="/welcome-rewards"]').attr('href', '/rewards-and-offers').text('Rewards & offers');
+        $('a.footer-link[href="/welcome-rewards"]').each(function () {
+            $(this).attr('href', '/rewards-and-offers').text('Rewards & offers');
+        });
     }
     replaceWelcomeRewardsNav();
     function isStagging() {
