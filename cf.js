@@ -5092,16 +5092,15 @@ const mainScript = () => {
                 }
             });
 
-            // Staging only: the option value is the number shown on the button, so the label
+            // The option value is the number shown on the button, so the label
             // and the chart cannot differ (each locale keeps its own `data-val` override).
             function optionVal($btn) {
                 const attr = ($btn.attr('data-val') || '').trim();
-                if (!isStagging()) return attr;
                 const m = $btn.text().match(/\d+(\.\d+)?/);
                 return m ? m[0] : attr;
             }
 
-            // Staging only: bar heights, fee labels and the return marker follow the
+            // Bar heights, fee labels and the return marker follow the
             // Data source rates and the option values instead of fixed CSS sizes.
             // Scale: 1% = 12rem, measured down from the highest option.
             function updateBars(val, isAdvantageOn) {
@@ -5141,9 +5140,7 @@ const mainScript = () => {
                 const activeBtn = btns.filter('.active');
                 if (activeBtn.length === 0) return;
 
-                let val = optionVal(activeBtn);
-                const txt = val.endsWith('%') ? val : val + '%';
-                const type = activeBtn.attr('data-type');
+                const val = optionVal(activeBtn);
                 const isAdvantageOn = $('.prog-work-control-input.item-program').length
                     ? $('.prog-work-control-input.item-program').eq(0).hasClass('active')
                     : !percentBlock.hasClass('off');
@@ -5159,36 +5156,13 @@ const mainScript = () => {
                     $(this).text(lower ? parseFloat(val).toFixed(1) + '%' : origin);
                 };
 
-                if (isStagging()) {
-                    // New behaviour, staging only until the new rates go live.
-                    if (isAdvantageOn) {
-                        $('.prog-work-percent-item .prog-work-percent-item-benefit-inner').each(function () {
-                            $(this).text($(this).attr('data-origin'));
-                        });
-                    }
-                    $benefitInner.each(capAtReturn);
-                    updateBars(val, isAdvantageOn);
-                    return;
-                }
-
                 if (isAdvantageOn) {
                     $('.prog-work-percent-item .prog-work-percent-item-benefit-inner').each(function () {
                         $(this).text($(this).attr('data-origin'));
                     });
-                    if (type === 'small') {
-                        $benefitInner.text('3.0%');
-                    } else if (type === 'mid') {
-                        $benefitInner.text('3.5%');
-                    } else {
-                        $benefitInner.text('3.5%');
-                    }
-                } else if (type !== 'big') {
-                    $benefitInner.text(txt);
-                } else {
-                    $benefitInner.each(function () {
-                        $(this).text($(this).attr('data-origin'));
-                    });
                 }
+                $benefitInner.each(capAtReturn);
+                updateBars(val, isAdvantageOn);
             }
 
             function updateState(index) {
